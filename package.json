@@ -1,6 +1,6 @@
 {
   "name": "dsh-office-ru",
-  "version": "1.2.3-ru.1",
+  "version": "1.2.3-ru.2",
   "description": "Русская версия плагина Office для DeepSeek Harness (Windows): ИИ правит документ прямо в открытых Word / Excel / PowerPoint, изменения сразу видны в окне, вы можете редактировать одновременно.",
   "icon": "assets/icon.svg",
   "type": "module",
@@ -64,7 +64,6 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "tsc && tsdown",
-    "prepare": "pnpm run build",
     "test": "vitest run",
     "pack:check": "pnpm pack --dry-run",
     "smoke": "node scripts/office-smoke.mjs"
