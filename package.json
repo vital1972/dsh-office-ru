@@ -1,18 +1,21 @@
 {
-  "name": "@copylee/dsh-office",
-  "version": "1.2.2",
-  "description": "DeepSeek Harness Office 插件（Windows）：AI 直接在你打开的 Word / Excel / PowerPoint 里改文档，改动实时出现在窗口中，你可以同时编辑；读结构、批量编辑、渲染成图核对、保存。",
+  "name": "dsh-office-ru",
+  "version": "1.2.3-ru.1",
+  "description": "Русская версия плагина Office для DeepSeek Harness (Windows): ИИ правит документ прямо в открытых Word / Excel / PowerPoint, изменения сразу видны в окне, вы можете редактировать одновременно.",
   "icon": "assets/icon.svg",
   "type": "module",
-  "author": "copylee",
+  "author": {
+    "name": "copylee",
+    "url": "https://github.com/copylee711/dsh-office"
+  },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/copylee711/dsh-office.git"
+    "url": "git+https://github.com/vital1972/dsh-office-ru.git"
   },
   "bugs": {
-    "url": "https://github.com/copylee711/dsh-office/issues"
+    "url": "https://github.com/vital1972/dsh-office-ru/issues"
   },
-  "homepage": "https://github.com/copylee711/dsh-office#readme",
+  "homepage": "https://github.com/vital1972/dsh-office-ru#readme",
   "main": "lib/index.js",
   "types": "lib/types/index.d.ts",
   "exports": {
@@ -121,7 +124,10 @@
     "vitest": "^4.1.8"
   },
   "packageManager": "pnpm@10.28.0",
-  "publishConfig": {
-    "access": "public"
-  }
+  "contributors": [
+    {
+      "name": "vital1972",
+      "url": "https://github.com/vital1972"
+    }
+  ]
 }

@@ -20,7 +20,7 @@ import { createTools } from './tools.js'
 
 export { DEFAULTS, ENTRY_ID, resolveConfig } from './settings.js'
 
-export const name = '@copylee/dsh-office'
+export const name = 'dsh-office-ru'
 export const inject = ['tools', 'attachments']
 
 export const STATUS_ROUTE = '/api/dsh-office/status'
@@ -148,7 +148,7 @@ export function apply(ctx: Context, config: Config = {}): void {
   const retire = (agent: unknown): void => {
     if (!carded || typeof agent !== 'object' || agent === null || !working.has(agent)) return
     working.delete(agent)
-    void helper.call('card', { text: 'AI 已完成', hold: false }, 5_000).catch(() => {})
+    void helper.call('card', { text: 'Готово', hold: false }, 5_000).catch(() => {})
     // What was opened in the background (silent mode) is saved and closed now: no window shows it, so nobody else would.
     void helper.call<string[]>('settle', {}, 60_000).then(said => { for (const line of said) ctx.logger.info(`office: ${line}`) }).catch(() => {})
   }

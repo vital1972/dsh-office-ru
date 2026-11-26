@@ -269,13 +269,13 @@ class Card : Form
     {
         Graphics g = e.Graphics;
         g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-        using (Font font = new Font("Microsoft YaHei UI", 9f))
+        using (Font font = new Font("Segoe UI", 9f))
         {
             int right = Width - S(10);
             // "Fast" is lit when the text is written at once; unlit, it is written the way a person types.
-            Chip(g, font, "快速", !Program.Typing, ref right, out typingBox);
+            Chip(g, font, "Быстро", !Program.Typing, ref right, out typingBox);
             bool following = Program.Following && Watching();
-            Chip(g, font, following ? "查看中" : "查看", following, ref right, out followBox);
+            Chip(g, font, following ? "Просмотр" : "Смотреть", following, ref right, out followBox);
             using (SolidBrush dot = new SolidBrush(Color.FromArgb(217, 119, 87))) g.FillEllipse(dot, S(12), (Height - S(8)) / 2, S(8), S(8));
             Rectangle text = new Rectangle(S(26), 0, right - S(30), Height);
             TextRenderer.DrawText(g, line, font, text, Color.FromArgb(235, 235, 240), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
@@ -871,7 +871,7 @@ static class Program
         {
             // The agent's turn ended: say so and let the card go.
             Card.Hold = a.Flag("hold", false);
-            if (cardStarted) Card.Report(a.Str("text", "AI 已完成"), a.Num("seconds", 2.5));
+            if (cardStarted) Card.Report(a.Str("text", "Готово"), a.Num("seconds", 2.5));
             return "ok";
         }
         if (cmd == "status") return Status();
@@ -896,7 +896,7 @@ static class Program
             Remember(doc);
             string name = "";
             try { name = (string)doc.Name; } catch (Exception) { }
-            Card.Report((cmd == "save" ? "AI 已保存 " : cmd == "render" ? "AI 正在检查 " : "AI 正在读取 ") + name, Linger);
+            Card.Report((cmd == "save" ? "Сохранено: " : cmd == "render" ? "Проверяю: " : "Читаю: ") + name, Linger);
         }
         if (cmd == "read") return kind == "word" ? WordRead(doc, a) : kind == "excel" ? ExcelRead(doc, a) : PptRead(doc, a);
         if (cmd == "edit") return Edit(kind, app, doc, a);
@@ -1036,7 +1036,7 @@ static class Program
             CardOn = true;
             string opened = "";
             try { opened = (string)doc.Name; } catch (Exception) { }
-            Card.Report("AI 已打开 " + opened, Linger);
+            Card.Report("Открыт: " + opened, Linger);
         }
         return info;
     }
@@ -2684,7 +2684,7 @@ static class Program
     /// a figure. The number is a Word caption field, so it renumbers itself and can be cross-referenced.
     static void Caption(dynamic doc, dynamic target, bool table, string title, string fontName, string fontFarEast)
     {
-        string label = table ? "表" : "图";
+        string label = table ? "Таблица" : "Рисунок";
         dynamic labels = doc.Application.CaptionLabels;
         bool known = false;
         foreach (dynamic item in labels) if ((string)item.Name == label) { known = true; break; }
@@ -3946,7 +3946,7 @@ static class Program
         float size = (float)op.Num("size", look == "modern" ? 10 : 10.5);
         string fill = op.Str("fill", null), line = op.Str("color", null), ink = op.Str("ink", null);
         string wire = op.Str("color", look == "modern" ? "#8B95A7" : look == "outline" ? "#000000" : "#44546A");
-        string face = op.Str("font", look == "modern" ? "微软雅黑" : null);
+        string face = op.Str("font", look == "modern" ? "Calibri" : null);
         float stroke = look == "classic" ? 1f : 0.75f;
         Dictionary<string, double[]> boxes = new Dictionary<string, double[]>(StringComparer.OrdinalIgnoreCase);
         List<object[]> planned = new List<object[]>();
@@ -5398,7 +5398,7 @@ static class Program
             {
                 dynamic sheets = book.Worksheets;
                 dynamic made = sheets.Add(After: sheets[(int)sheets.Count]);
-                string wanted = op.Str("name", "透视表");
+                string wanted = op.Str("name", "Сводная таблица");
                 try { made.Name = wanted; } catch (COMException) { }
                 target = made.Range["A3"];
             }
@@ -5424,7 +5424,7 @@ static class Program
                 Bag item = raw is string ? new Bag(new Dictionary<string, object> { { "field", raw } }) : new Bag(raw);
                 string name = field(item.Raw("field")), fn = item.Str("fn", "sum").ToLowerInvariant();
                 int code = fn == "count" ? -4112 : fn == "average" || fn == "mean" || fn == "avg" ? -4106 : fn == "max" ? -4136 : fn == "min" ? -4139 : -4157;
-                string caption = item.Str("name", (fn == "count" ? "计数：" : fn.StartsWith("a", StringComparison.Ordinal) || fn == "mean" ? "平均：" : fn == "max" ? "最大：" : fn == "min" ? "最小：" : "合计：") + name);
+                string caption = item.Str("name", (fn == "count" ? "Количество: " : fn.StartsWith("a", StringComparison.Ordinal) || fn == "mean" ? "Среднее: " : fn == "max" ? "最大：" : fn == "min" ? "最小：" : "合计：") + name);
                 dynamic data = table.AddDataField(table.PivotFields(name), caption, code);
                 if (item.Has("numberFormat")) { try { data.NumberFormat = item.Need("numberFormat"); } catch (Exception) { } }
                 else if (fn != "count") { try { data.NumberFormat = "#,##0.00"; } catch (Exception) { } }
@@ -6671,7 +6671,7 @@ static class Program
     {
         public string Name = "ink";
         public string Bg = "#FFFFFF", Surface = "#F3F5F9", Text = "#1A2233", Muted = "#6B7280", Primary = "#0F3D75", Accent = "#C8102E", Line = "#D9DEE7";
-        public string TitleFont = "微软雅黑", BodyFont = "微软雅黑";
+        public string TitleFont = "Calibri", BodyFont = "Calibri";
         public bool Dark;
         public string Transition = "fade";
         public bool Animate = true;
@@ -6704,7 +6704,7 @@ static class Program
             case "academic": case "scholar": t.Name = "academic"; t.Bg = "#FFFFFF"; t.Surface = "#F2F4F7"; t.Text = "#1B1F24"; t.Muted = "#667085"; t.Primary = "#1B3A6B"; t.Accent = "#A63D2F"; t.Line = "#D5D9E0"; break;
             case "paper": t.Bg = "#FCFBF8"; t.Surface = "#EEF1F5"; t.Text = "#1F2937"; t.Muted = "#6B7280"; t.Primary = "#1F4E79"; t.Accent = "#C2452D"; t.Line = "#D6DAE0"; t.TitleFont = "Noto Serif SC"; break;
             case "night": t.Bg = "#0E0E10"; t.Surface = "#1B1B1F"; t.Text = "#F2EDE4"; t.Muted = "#9A948A"; t.Primary = "#E7C873"; t.Accent = "#C8553D"; t.Line = "#35322E"; t.TitleFont = "Noto Serif SC"; t.Dark = true; break;
-            case "chalk": t.Bg = "#1F3A32"; t.Surface = "#274A40"; t.Text = "#F3EFE0"; t.Muted = "#A9BDB3"; t.Primary = "#F2D16B"; t.Accent = "#F2A7A0"; t.Line = "#56776A"; t.TitleFont = "楷体"; t.Dark = true; break;
+            case "chalk": t.Bg = "#1F3A32"; t.Surface = "#274A40"; t.Text = "#F3EFE0"; t.Muted = "#A9BDB3"; t.Primary = "#F2D16B"; t.Accent = "#F2A7A0"; t.Line = "#56776A"; t.TitleFont = "Georgia"; t.Dark = true; break;
             case "ocean": t.Bg = "#F7FAFC"; t.Surface = "#E4EEF5"; t.Text = "#102A43"; t.Muted = "#627D98"; t.Primary = "#0B7285"; t.Accent = "#E8590C"; t.Line = "#CBD9E4"; break;
             case "graphite": t.Bg = "#FFFFFF"; t.Surface = "#F2F2F2"; t.Text = "#222222"; t.Muted = "#777777"; t.Primary = "#2B2B2B"; t.Accent = "#E8590C"; t.Line = "#DDDDDD"; break;
             case "forest": t.Bg = "#FAFBF7"; t.Surface = "#EAF0E4"; t.Text = "#1F2A1F"; t.Muted = "#6B7A66"; t.Primary = "#2F6B3A"; t.Accent = "#B7791F"; t.Line = "#D5DDCC"; break;
@@ -8135,7 +8135,7 @@ static class Program
                 catch (Exception) { }
             }
             string delta = Field(raw, "delta") ?? Field(raw, "text");
-            if (delta != null) Label(p, cx, ty + 98, cw, 40, delta, 11.5, delta.TrimStart().StartsWith("-", StringComparison.Ordinal) || delta.Contains("下降") || delta.Contains("减少") ? t.Accent : t.Muted, false, t.BodyFont, 1, 1, null);
+            if (delta != null) Label(p, cx, ty + 98, cw, 40, delta, 11.5, delta.TrimStart().StartsWith("-", StringComparison.Ordinal) || delta.Contains("下降") || delta.Contains("减少") || delta.ToLowerInvariant().Contains("сниж") || delta.ToLowerInvariant().Contains("уменьш") ? t.Accent : t.Muted, false, t.BodyFont, 1, 1, null);
             p.Motion.Add(figure);
         }
         double py = y + rows * ch + 14;
@@ -8469,7 +8469,7 @@ static class Program
         {
             // A block as Beamer sets it: the kind and the name on a band of the main colour, the statement on a tint of it under that.
             string over = ((label ?? "") + (label != null && name != null ? "　" : "") + (name ?? "")).Trim();
-            if (over.Length == 0) over = "定理";
+            if (over.Length == 0) over = "Теорема";
             sh += head > 0 ? 0 : 36;
             Block(p, x, y, w, sh, Mix(t.Primary, t.Bg, 0.9), false);
             Block(p, x, y, w, 32, t.Primary, false);
@@ -8499,7 +8499,7 @@ static class Program
         int n = Math.Min(proof.Count, 5);
         if (n > 0)
         {
-            Label(p, x, py, 300, 18, op.Str("proofTitle", "证明思路"), 10.5, t.Muted, true, t.BodyFont, 1, 1, null);
+            Label(p, x, py, 300, 18, op.Str("proofTitle", "Доказательство"), 10.5, t.Muted, true, t.BodyFont, 1, 1, null);
             py += 26;
             double row = Math.Min(60, (y + usable - py) / n);
             for (int i = 0; i < n; i++)
@@ -9731,7 +9731,7 @@ static class Program
                     Bag op = new Bag(ops[i]);
                     type = op.Need("op");
                     if (card) Card.Hold = true;
-                    if (card) Card.Report("AI 正在编辑 " + docName + (ops.Count > 1 ? " · " + (i + 1) + "/" + ops.Count : ""));
+                    if (card) Card.Report("Правлю: " + docName + (ops.Count > 1 ? " · " + (i + 1) + "/" + ops.Count : ""));
                     string line = kind == "word" ? WordOp(doc, type, op) : kind == "excel" ? ExcelOp(app, doc, type, op) : PptOp(doc, type, op);
                     string ignored = op.Unread();
                     done.Add(ignored.Length == 0 ? line : line + " — IGNORED field(s) " + ignored + ": " + type + " does not take them, check the operation list");
@@ -9782,7 +9782,7 @@ static class Program
             }
             if (undo != null) { try { undo.EndCustomRecord(); } catch (COMException) { } }
         }
-        if (card) { Card.Hold = false; Card.Report("AI 已编辑 " + docName, Linger); }
+        if (card) { Card.Hold = false; Card.Report("Изменено: " + docName, Linger); }
         result["done"] = done;
         result["total"] = ops.Count;
         return result;

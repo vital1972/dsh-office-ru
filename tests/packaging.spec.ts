@@ -4,12 +4,11 @@ import { helperSourcePath } from '../src/helper-client.js'
 import { name } from '../src/index.js'
 import { DEFAULTS, resolveConfig } from '../src/settings.js'
 
-const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { name: string; files: string[]; publishConfig?: { access?: string } }
+const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { name: string; files: string[]; }
 
 describe('packaging', () => {
-  it('publishes publicly under the plugin name', () => {
+  it('is packaged under its own name', () => {
     expect(pkg.name).toBe(name)
-    expect(pkg.publishConfig?.access).toBe('public')
     expect(readFileSync(new URL('../cordis.patch.yml', import.meta.url), 'utf8')).toContain(pkg.name)
   })
   it('ships the helper source that the runtime compiles', () => {

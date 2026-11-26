@@ -242,7 +242,7 @@ export function createTools(host: ToolHost): ToolDefinition[] {
       try {
         const which = on.app === 'word' ? { page: number } : on.app === 'ppt' ? { slide: number } : {}
         const result = await helper.call<{ what: string; width: number; height: number }>('render', { ...on, ...extra, ...which, out, width }, 50_000)
-        images.push(toJson(await host.saveImage(await readFile(out), `${on.app}-${result.what.replace(/[^\w一-龥]+/g, '-')}.png`)))
+        images.push(toJson(await host.saveImage(await readFile(out), `${on.app}-${result.what.replace(/[^\w\u0400-\u04FF一-龥]+/g, '-')}.png`)))
         lines.push(`${APP_NAMES[on.app]} ${result.what}, ${result.width}×${result.height}.`)
         const of = / of (\d+)$/.exec(result.what)
         if (of) { total = Number(of[1]); last = Math.min(last, total) }
@@ -332,7 +332,7 @@ export function createTools(host: ToolHost): ToolDefinition[] {
       if (doc.how !== 'attached') own.add(keyOf(current))
       return { text: formatOpened(doc) + (quiet ? quietNote(exec) : '') + guide(exec, kind) }
     },
-    presentCall: args => card(`打开 ${fileName((args as { path?: string }).path) || '新文档'}`),
+    presentCall: args => card(`Открыть ${fileName((args as { path?: string }).path) || 'новый документ'}`),
   }))
 
   tools.push(defineTool({
@@ -344,7 +344,7 @@ export function createTools(host: ToolHost): ToolDefinition[] {
     async execute(): Promise<Value> {
       return { text: formatStatus(await helper.call<AppStatus[]>('status', {}, 30_000)) }
     },
-    presentCall: () => card('查看 Office 状态'),
+    presentCall: () => card('Состояние Office'),
   }))
 
   tools.push(defineTool({
@@ -373,7 +373,7 @@ export function createTools(host: ToolHost): ToolDefinition[] {
       const result = await helper.call<unknown>('read', { ...on, ...rest }, 50_000)
       return { text: (kind === 'word' ? formatWord(result as WordRead) : kind === 'excel' ? formatExcel(result as ExcelRead) : formatPpt(result as PptRead)) + guide(exec, kind) }
     },
-    presentCall: args => card(`读取 ${fileName((args as Target).doc) || '当前文档'}`),
+    presentCall: args => card(`Прочитать ${fileName((args as Target).doc) || 'текущий документ'}`),
   }))
 
   tools.push(defineTool({
@@ -404,7 +404,7 @@ export function createTools(host: ToolHost): ToolDefinition[] {
     },
     presentCall: args => {
       const { doc, ops } = args as Target & { ops?: unknown[] }
-      return card(`编辑 ${fileName(doc) || '当前文档'}${Array.isArray(ops) ? ` · ${ops.length} 项` : ''}`)
+      return card(`Правка ${fileName(doc) || 'текущий документ'}${Array.isArray(ops) ? ` · ${ops.length} шт.` : ''}`)
     },
   }))
 
@@ -423,7 +423,7 @@ export function createTools(host: ToolHost): ToolDefinition[] {
       told.get(session)!.add(kind)
       return { text: `${APP_NAMES[kind]} operations for office_edit:\n${GUIDES[kind]}\n\n${TAIL}` }
     },
-    presentCall: args => card(`查看 ${APP_NAMES[appOf({ app: (args as { app?: string }).app ?? 'word' })]} 操作说明`),
+    presentCall: args => card(`Справка по операциям: ${APP_NAMES[appOf({ app: (args as { app?: string }).app ?? 'word' })]}`),
   }))
 
   tools.push(defineTool({
@@ -464,7 +464,7 @@ export function createTools(host: ToolHost): ToolDefinition[] {
       const [image, ...more] = images
       return { text: lines.join('\n'), ...(image === undefined ? {} : { image }), ...(more.length ? { more } : {}) }
     },
-    presentCall: args => card(`查看 ${fileName((args as Target).doc) || '当前文档'} 的排版`),
+    presentCall: args => card(`Вёрстка ${fileName((args as Target).doc) || 'текущего документа'}`),
   }))
 
   tools.push(defineTool({
@@ -511,7 +511,7 @@ export function createTools(host: ToolHost): ToolDefinition[] {
         return { text }
       }
     },
-    presentCall: args => card(`保存 ${fileName((args as { path?: string }).path ?? (args as Target).doc) || '当前文档'}`),
+    presentCall: args => card(`Сохранить ${fileName((args as { path?: string }).path ?? (args as Target).doc) || 'текущий документ'}`),
   }))
 
   tools.push(defineTool({
@@ -539,7 +539,7 @@ export function createTools(host: ToolHost): ToolDefinition[] {
       if (current && keyOf(current) === keyOf(on)) current = undefined
       return { text: `Closed ${fileName(on.doc)}.` }
     },
-    presentCall: args => card(`关闭 ${fileName((args as Target).doc) || '文档'}`),
+    presentCall: args => card(`Закрыть ${fileName((args as Target).doc) || 'документ'}`),
   }))
 
   return tools
